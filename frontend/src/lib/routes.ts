@@ -35,7 +35,14 @@ export const RESERVED_PATHS = new Set([
 ]);
 
 export function normalizeUsernameParam(raw: string): string {
-  return raw.trim().toLowerCase().replace(/^@/, "");
+  // Route params may arrive percent-encoded (`/%40name` for `/@name`).
+  let v = raw;
+  try {
+    v = decodeURIComponent(raw);
+  } catch {
+    // malformed escape: keep raw
+  }
+  return v.trim().toLowerCase().replace(/^@/, "");
 }
 
 /** Public profile URL: /{username} */
@@ -45,7 +52,7 @@ export function profilePath(username: string): string {
 }
 
 export function isReservedPath(segment: string): boolean {
-  return RESERVED_PATHS.has(segment.trim().toLowerCase().replace(/^@/, ""));
+  return RESERVED_PATHS.has(normalizeUsernameParam(segment));
 }
 
 export function isAppShellPath(pathname: string): boolean {

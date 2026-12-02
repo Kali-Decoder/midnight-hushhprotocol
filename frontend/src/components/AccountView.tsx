@@ -29,6 +29,7 @@ import {TransactionHistory} from "@/components/TransactionHistory";
 import {ConnectTwitterCard} from "@/components/ConnectTwitterCard";
 import {ConnectEmailCard} from "@/components/ConnectEmailCard";
 import {MidnightPassportCard} from "@/components/MidnightPassportCard";
+import {PayLinkCard} from "@/components/PayLinkCard";
 import {useState} from "react";
 import {getAvatarByAddress} from "@/utils/getAvatarByAddress";
 import {shortAddr} from "@/lib/address";
@@ -75,7 +76,7 @@ function DetailRow({
   trailing?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-[1.4rem] border border-fog/80 bg-paper/50 px-4 py-3.5">
+    <div className="flex items-start gap-3 rounded-2xl border border-fog/80 bg-paper/50 px-4 py-3.5">
       <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-graphite ring-1 ring-fog">
         {icon}
       </div>
@@ -247,7 +248,7 @@ function PendingBanner({
   href: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-[1.4rem] border border-amber/40 bg-amber/10 px-4 py-3.5">
+    <div className="flex items-start gap-3 rounded-2xl border border-amber/40 bg-amber/10 px-4 py-3.5">
       <span
         className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber"
         aria-hidden
@@ -448,6 +449,13 @@ export function AccountView() {
               href="/register"
             />
           ) : null}
+
+          <section className="space-y-2.5">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-graphite">
+              Pay-me link
+            </h2>
+            <PayLinkCard username={user.username} />
+          </section>
 
           <NetworkGate>
             <ProfileBalances />

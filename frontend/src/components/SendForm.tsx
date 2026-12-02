@@ -133,7 +133,14 @@ function roundAmount(n: number, decimals: number): number {
   return Math.round(n * f) / f;
 }
 
-export function SendForm({initialRecipient}: {initialRecipient?: string}) {
+export function SendForm({
+  initialRecipient,
+  initialAmount,
+}: {
+  initialRecipient?: string;
+  /** Prefill from a pay-me link (`?amount=`); the sender can still edit it. */
+  initialAmount?: number | null;
+}) {
   const {address, isConnected} = useAccount();
   const {isSignedIn, user: me} = useSession();
   const [selectedToken, setSelectedToken] =
@@ -149,8 +156,19 @@ export function SendForm({initialRecipient}: {initialRecipient?: string}) {
     Exclude<RecipientKind, "unknown">
   >("twitter");
   const [resolved, setResolved] = useState<PublicUser | null>(null);
-  const [amount, setAmount] = useState<number | null>(null);
-  const [amountText, setAmountText] = useState("");
+  const [amount, setAmount] = useState<number | null>(() =>
+    initialAmount != null && initialAmount > 0
+      ? roundAmount(initialAmount, DEFAULT_POOL_TOKEN.decimals)
+      : null
+  );
+  const [amountText, setAmountText] = useState(() =>
+    initialAmount != null && initialAmount > 0
+      ? formatAmountDisplay(
+          roundAmount(initialAmount, DEFAULT_POOL_TOKEN.decimals),
+          DEFAULT_POOL_TOKEN.decimals
+        )
+      : ""
+  );
   const [step, setStep] = useState<Step>("idle");
   const [error, setError] = useState("");
   const [txHash, setTxHash] = useState("");
@@ -469,7 +487,7 @@ export function SendForm({initialRecipient}: {initialRecipient?: string}) {
                   <div
                     role="radiogroup"
                     aria-label="Recipient type"
-                    className="flex rounded-[1.4rem] border border-fog bg-paper/70 p-1"
+                    className="flex rounded-2xl border border-fog bg-paper/70 p-1"
                   >
                     {(
                       [
@@ -1001,7 +1019,7 @@ function PaymentStatusModal({
           ) : null}
 
           {failed ? (
-            <div className="space-y-3 rounded-[1.4rem] border border-amber/35 bg-amber/10 px-4 py-3.5">
+            <div className="space-y-3 rounded-2xl border border-amber/35 bg-amber/10 px-4 py-3.5">
               <p className="text-sm font-medium text-ink">
                 Payment needs attention.
               </p>

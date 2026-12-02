@@ -59,7 +59,7 @@ function ConnectEmailCardInner({className = "", src}: {className?: string; src: 
   if (!isSignedIn) {
     return (
       <div
-        className={`rounded-[1.4rem] border border-fog/80 bg-paper/50 px-4 py-3.5 ${className}`}
+        className={`rounded-2xl border border-fog/80 bg-paper/50 px-4 py-3.5 ${className}`}
       >
         <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-graphite">
           Email

@@ -431,7 +431,7 @@ export function ScratchPaymentForm() {
                     setTheme(opt.id);
                     setPreviewRevealed(false);
                   }}
-                  className={`flex min-w-0 flex-col items-center gap-2 rounded-[1.4rem] border px-2 py-3 transition-all disabled:opacity-50 ${
+                  className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl border px-2 py-3 transition-all disabled:opacity-50 ${
                     on
                       ? `border-ink bg-white shadow-[0_8px_20px_-14px_rgba(10,10,10,0.45)] ring-2 ${opt.ring}`
                       : "border-fog bg-white text-graphite hover:border-graphite"
@@ -485,7 +485,7 @@ export function ScratchPaymentForm() {
         </div>
       </FormSection>
 
-      <div className="rounded-[1.4rem] border border-fog bg-paper/70 px-3.5 py-3">
+      <div className="rounded-2xl border border-fog bg-paper/70 px-3.5 py-3">
         <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-graphite">
           Ready to send
         </p>
@@ -524,7 +524,7 @@ export function ScratchPaymentForm() {
       </button>
 
       {claimUrl && !busy ? (
-        <div className="rounded-[1.4rem] border border-fog bg-paper/80 px-3.5 py-3">
+        <div className="rounded-2xl border border-fog bg-paper/80 px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10px] uppercase tracking-[0.14em] text-graphite">
               Claim link

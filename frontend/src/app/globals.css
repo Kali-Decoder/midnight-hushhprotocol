@@ -297,49 +297,52 @@
 }
 
 /*
- * Card surfaces, matched to the story landing: white sheets, hairline
- * fog border, long soft shadow, generous radius.
+ * Card surfaces. Sleek and flat: hairline ink border, tight radius,
+ * barely-there shadow, a faint top highlight. Colors stay on brand.
  */
 .panel {
-  border: 1px solid color-mix(in srgb, var(--color-fog) 80%, var(--color-ink) 6%);
-  border-radius: 1.75rem;
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent);
+  border-radius: 1.25rem;
   background: white;
   box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 90%, transparent),
     0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent),
-    0 24px 60px -34px color-mix(in srgb, var(--color-ink) 32%, transparent);
+    0 10px 28px -18px color-mix(in srgb, var(--color-ink) 22%, transparent);
   transition:
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .panel:hover {
-  border-color: color-mix(in srgb, var(--color-fog) 60%, var(--color-graphite));
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent),
-    0 30px 70px -32px color-mix(in srgb, var(--color-ink) 38%, transparent);
+  border-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
 }
 
 /* Plain inner card: sits inside a panel or app sheet. */
 .card {
-  border: 1px solid color-mix(in srgb, var(--color-fog) 80%, var(--color-ink) 6%);
-  border-radius: 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent);
+  border-radius: 1rem;
   background: white;
-  box-shadow: 0 14px 34px -26px color-mix(in srgb, var(--color-ink) 30%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.card:focus-within {
+  border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
 }
 
 /* Soft signal wash, like the landing amount blocks. */
 .card-wash {
-  border: 1px solid color-mix(in srgb, var(--color-signal) 14%, transparent);
-  border-radius: 1.4rem;
-  background: color-mix(in srgb, var(--color-signal) 7%, var(--color-paper));
+  border: 1px solid color-mix(in srgb, var(--color-signal) 12%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-signal) 5%, white);
 }
 
 /* Empty / call-to-action state. */
 .card-dashed {
-  border: 1.5px dashed color-mix(in srgb, var(--color-fog) 70%, var(--color-graphite));
-  border-radius: 1.4rem;
-  background: color-mix(in srgb, var(--color-paper) 55%, white);
+  border: 1px dashed color-mix(in srgb, var(--color-ink) 16%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-paper) 40%, white);
 }
 
 .landing-band {
@@ -364,8 +367,8 @@
 
 .field {
   width: 100%;
-  border-radius: 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--color-fog) 85%, var(--color-ink) 4%);
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
   background: color-mix(in srgb, var(--color-paper) 35%, white);
   padding: 0.9rem 1.05rem;
   letter-spacing: -0.01em;
@@ -561,11 +564,12 @@
     0 40px 90px -50px color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 
-/* Inside the app sheet, panels sit flatter so cards don't stack shadows. */
+/* Inside the app sheet, panels are flat tinted sections (no card-on-card
+   shadows); white inner cards sit on top of them. */
 .app-sheet .panel {
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 3%, transparent),
-    0 12px 30px -26px color-mix(in srgb, var(--color-ink) 28%, transparent);
+  background: color-mix(in srgb, var(--color-paper) 32%, white);
+  border-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -648,10 +652,6 @@ html {
 .panel:nth-of-type(4) { animation-delay: 210ms; }
 .panel:nth-of-type(n + 5) { animation-delay: 260ms; }
 
-.panel:hover {
-  transform: translateY(-2px);
-}
-
 /* Buttons: lift on hover, press on click, breathe while busy. */
 .btn-primary:hover:not(:disabled),
 .btn-ghost:hover:not(:disabled) {
@@ -700,7 +700,6 @@ a {
   .btn-primary:has(.animate-spin) {
     animation: none !important;
   }
-  .panel:hover,
   .btn-primary:hover:not(:disabled),
   .btn-ghost:hover:not(:disabled) {
     transform: none;

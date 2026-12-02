@@ -3,6 +3,7 @@
 import {useEffect, useState} from "react";
 import {resolveUser} from "@/lib/api";
 import {isReservedPath, normalizeUsernameParam} from "@/lib/routes";
+import {formatRequestAmount} from "@/lib/payLink";
 import {useSession} from "@/hooks/useSession";
 import {AccountView} from "@/components/AccountView";
 import {PublicProfileView} from "@/components/PublicProfileView";
@@ -11,7 +12,14 @@ import {LoaderIcon} from "@/components/icons";
 import {Panel} from "@/components/ui";
 import type {PublicUser} from "@/shared";
 
-export function ProfilePage({username: raw}: {username: string}) {
+export function ProfilePage({
+  username: raw,
+  amount = null,
+}: {
+  username: string;
+  /** Requested amount from a pay-me link (`?amount=`). */
+  amount?: number | null;
+}) {
   const username = normalizeUsernameParam(raw);
   const {user: me, ready} = useSession();
   const [profile, setProfile] = useState<PublicUser | null | undefined>(
@@ -94,9 +102,13 @@ export function ProfilePage({username: raw}: {username: string}) {
   return (
     <AppShell
       title={`@${profile.username}`}
-      subtitle="Public .night passport. Tips to it are sealed so only they can claim."
+      subtitle={
+        amount
+          ? `@${profile.username} is requesting ${formatRequestAmount(amount)} NIGHT. The tip is sealed so only they can claim it.`
+          : "Public .night passport. Tips to it are sealed so only they can claim."
+      }
     >
-      <PublicProfileView user={profile} />
+      <PublicProfileView user={profile} amount={amount} />
     </AppShell>
   );
 }

@@ -113,7 +113,7 @@ export function AmountPills({
             disabled={locked}
             onClick={() => onChange(a)}
             title={!affordable ? `Insufficient ${symbol} balance` : undefined}
-            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1rem] px-1 py-3 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-35 ${
+            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-3 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-35 ${
               selected
                 ? "bg-ink text-paper shadow-[0_10px_22px_-12px_rgba(10,10,10,0.6)]"
                 : "bg-transparent text-ink/70 hover:bg-white hover:text-ink"

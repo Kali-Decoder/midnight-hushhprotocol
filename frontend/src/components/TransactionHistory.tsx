@@ -91,7 +91,7 @@ export function TransactionHistory() {
       <div
         role="tablist"
         aria-label="History direction"
-        className="flex rounded-[1.4rem] border border-fog bg-paper/70 p-1"
+        className="flex rounded-2xl border border-fog bg-paper/70 p-1"
       >
         {(
           [
