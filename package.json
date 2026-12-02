@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "packages/sdk",
-    "midnight"
+    "midnight",
+    "hushh-widgets"
   ],
   "scripts": {
     "build": "npm run build -w @nikku876/hushh-sdk",
@@ -11,11 +12,16 @@
     "typecheck": "npm run typecheck -w @nikku876/hushh-sdk",
     "sdk:build": "npm run build -w @nikku876/hushh-sdk",
     "sdk:test": "npm test -w @nikku876/hushh-sdk",
-    "sdk:typecheck": "npm run typecheck -w @nikku876/hushh-sdk"
+    "sdk:typecheck": "npm run typecheck -w @nikku876/hushh-sdk",
+    "kit:dev": "npm run dev -w @nikku876/hushh-kit",
+    "kit:test": "npm test -w @nikku876/hushh-kit",
+    "kit:build": "npm run build -w @nikku876/hushh-kit",
+    "kit:typecheck": "npm run typecheck -w @nikku876/hushh-kit"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
     "classic-level@3.0.0": true,
-    "msgpackr-extract@3.0.7": true
+    "msgpackr-extract@3.0.7": true,
+    "esbuild@0.27.7": true
   }
 }
