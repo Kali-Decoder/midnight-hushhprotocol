@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
 import { Simulator } from './simulator.js';
-import * as Vault from '../src/sdk/contracts/vault.js';
-import { deriveKeys, linkKeys, newLinkSecret } from '../src/sdk/keys.js';
-import { newTip, sealTip, scanInbox, pendingTotal } from '../src/sdk/notes.js';
-import { holder, makeVaultWitnesses, withSecret, type NoteSecret } from '../src/sdk/witnesses.js';
-import { randomBytes32 } from '../src/sdk/hex.js';
+import * as Vault from '../src/contracts/vault.js';
+import { deriveKeys, linkKeys, newLinkSecret } from '../src/keys.js';
+import { newTip, sealTip, scanInbox, pendingTotal } from '../src/notes.js';
+import { holder, makeVaultWitnesses, withSecret, type NoteSecret } from '../src/witnesses.js';
+import { randomBytes32 } from '../src/hex.js';
 
 const WALLET = { bytes: new Uint8Array(32).fill(0xaa) };
 

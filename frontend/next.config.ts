@@ -97,20 +97,20 @@ const nextConfig: NextConfig = {
     "@midnightntwrk/onchain-runtime-v4",
     "@midnightntwrk/ledger-v9",
   ],
-  // The shared Hushh SDK lives in ../midnight/src/sdk.
+  // The Hushh SDK source lives in ../packages/sdk/src (published as @nikku876/hushh-sdk).
   experimental: {externalDir: true},
   webpack: (config, {isServer, webpack}) => {
-    // Bare imports made from ../midnight (the shared SDK and the compiled
-    // contracts) resolve from THIS app's node_modules, so there is exactly
-    // one copy of the Midnight WASM runtimes in the bundle.
+    // Bare imports made from the SDK source (including its compiled contract
+    // modules) resolve from THIS app's node_modules, so there is exactly one
+    // copy of the Midnight WASM runtimes in the bundle.
     config.module.rules.push({
-      test: /[\\/]midnight[\\/](src|contracts)[\\/]/,
+      test: /[\\/]packages[\\/]sdk[\\/]src[\\/]/,
       resolve: {modules: [path.join(appRoot, "node_modules"), "node_modules"]},
     });
     config.resolve.alias = {
       ...config.resolve.alias,
-      "@hushh/sdk$": path.join(appRoot, "..", "midnight", "src", "sdk", "index.ts"),
-      "@hushh/sdk": path.join(appRoot, "..", "midnight", "src", "sdk"),
+      "@nikku876/hushh-sdk$": path.join(appRoot, "..", "packages", "sdk", "src", "index.ts"),
+      "@nikku876/hushh-sdk": path.join(appRoot, "..", "packages", "sdk", "src"),
     };
     // midnight-js imports `.js` specifiers that are `.ts` files in the SDK.
     config.resolve.extensionAlias = {".js": [".ts", ".tsx", ".js"]};

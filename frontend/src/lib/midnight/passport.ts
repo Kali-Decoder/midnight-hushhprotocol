@@ -1,7 +1,7 @@
 // Passport actions: create or unlock the master secret (passkey, or a
 // passphrase where WebAuthn PRF is unavailable), claim a .night name, link X.
 
-import {normalizeName, type NameRecord, type PassportKeys} from "@hushh/sdk";
+import {normalizeName, type NameRecord, type PassportKeys} from "@nikku876/hushh-sdk";
 
 import {linkEmailAddress, linkTwitter, registerName} from "@/lib/api";
 import {

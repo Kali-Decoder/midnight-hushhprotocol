@@ -47,7 +47,7 @@ flowchart TB
     subgraph APP["Hushh app · Next.js"]
       UI["Hushh UI<br/>send · inbox · scratch · profile"]
       PASS["Midnight Passport<br/>key derivation"]
-      SDK["@hushh/sdk<br/>seal · scan · witnesses · clients"]
+      SDK["@nikku876/hushh-sdk<br/>seal · scan · witnesses · clients"]
       MJS["Midnight.js 5"]
     end
     WAL["Midnight wallet<br/>1AM / Lace · localnet dev wallet"]
@@ -277,11 +277,13 @@ stateDiagram-v2
 ## Repo layout
 
 ```
-midnight/                Compact contracts, shared SDK, tests, localnet
-  contracts/             hushh_vault.compact, night_registry.compact
-  src/sdk/               keys, notes (seal/scan), attestation, witnesses, clients
-  src/node/              deploy + end-to-end script (real proofs on localnet)
+packages/sdk/            @nikku876/hushh-sdk (npm): Hushh facade, keys, notes (seal/scan),
+                         attestation, witnesses, clients, network registry
+  src/contracts/managed/ compiled contract modules (synced from midnight/ on compile)
   test/                  simulator tests (vitest)
+midnight/                Compact contracts, deploy, localnet
+  contracts/             hushh_vault.compact, night_registry.compact
+  src/node/              deploy + end-to-end script (real proofs on localnet)
   infra/                 Docker compose: node 2.1.101, indexer 4.4.101, proof server 9.0.2
 frontend/                Next.js 15 app (UI unchanged, Midnight data layer)
   src/lib/midnight/      config, wallet backends, passkey, passport, store, hooks
@@ -293,11 +295,11 @@ frontend/                Next.js 15 app (UI unchanged, Midnight data layer)
 Requirements: Node 22+, pnpm, Docker, Compact toolchain 0.36.1 (`compact update 0.36.1`).
 
 ```bash
-# 1. contracts + localnet
+# 1. contracts + SDK + localnet (npm workspace: packages/sdk + midnight)
+npm install              # at the repo root
 cd midnight
-npm install
-npm run compile          # compact 0.36.1, language 0.28.0
-npm test                 # 19 simulator tests
+npm run compile          # compact 0.36.1, language 0.28.0; also syncs packages/sdk
+npm test                 # SDK simulator + API tests
 npm run localnet:up      # node + indexer + proof server
 npm run deploy           # writes deployments/local.json and .secrets/attester-local.json
 npm run test:e2e         # register, link X, tip, claim, claim link — real proofs

@@ -14,8 +14,8 @@
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {NextResponse} from "next/server";
-import {signAttestation, signEmailAttestation} from "@hushh/sdk/attestation";
-import {normalizeName, socialId} from "@hushh/sdk/names";
+import {signAttestation, signEmailAttestation} from "@nikku876/hushh-sdk/attestation";
+import {normalizeName, socialId} from "@nikku876/hushh-sdk/names";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

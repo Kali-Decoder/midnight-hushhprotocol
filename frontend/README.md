@@ -26,7 +26,7 @@ pnpm dev                     # http://localhost:3000
 | `src/lib/midnight/hooks.ts` | `useAccount`, `useConnect`, `useDisconnect`, `useIsCorrectNetwork` |
 | `src/lib/api.ts` | Resolve users, send tips / claim links, inbox, claim, history |
 | `src/app/api/social/attest/route.ts` | X attester (Privy check + Jubjub signature) |
-| `../midnight/src/sdk` | Shared SDK (`@hushh/sdk`): keys, sealing, witnesses, clients |
+| `../packages/sdk` | `@nikku876/hushh-sdk` (source, via path alias): keys, sealing, witnesses, clients |
 
 ## Wallets
 

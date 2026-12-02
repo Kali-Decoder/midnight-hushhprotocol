@@ -3,7 +3,7 @@
 import {useEffect, useState} from "react";
 import Link from "next/link";
 import {AnimatePresence, motion} from "motion/react";
-import type {NameRecord} from "@hushh/sdk";
+import type {NameRecord} from "@nikku876/hushh-sdk";
 import {useAccount} from "@/lib/midnight/hooks";
 import {resolveName} from "@/lib/midnight/store";
 import {listInbox} from "@/lib/api";

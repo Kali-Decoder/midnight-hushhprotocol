@@ -5,14 +5,17 @@
 import {
   bytesToHex,
   commitmentHex,
+  decodeLinkSecret,
+  encodeLinkSecret,
   hexToBytes,
   normalizeName,
+  scanInbox,
   type Attestation,
   type EmailAttestation,
   type NameRecord,
   type OwnedTip,
   type PassportKeys,
-} from "@hushh/sdk";
+} from "@nikku876/hushh-sdk";
 
 import type {NoteHistoryItem, NoteHistoryPage, PublicUser} from "@/shared";
 import {fromTokenUnits} from "@/lib/tokens";
@@ -22,9 +25,7 @@ import {
   getState,
   readVault,
   refreshProfile,
-  resolveEmailAddress,
-  resolveName,
-  resolveSocialHandle,
+  resolveAny,
 } from "@/lib/midnight/store";
 import {listSent, recordSent} from "@/lib/sentLog";
 import {labelNextTx} from "@/lib/midnight/txProgress";
@@ -44,21 +45,12 @@ export function toPublicUser(r: NameRecord, wallet?: string): PublicUser {
   };
 }
 
-const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
-
 /**
  * Resolve "@alice" / "alice" / "alice.night" / "ada@example.com": a linked
  * email or X handle first, then a .night name. Returns null when nobody owns it.
  */
 export async function resolveUser(username: string): Promise<PublicUser | null> {
-  if (looksLikeEmail(username)) {
-    const byEmail = await resolveEmailAddress(username);
-    return byEmail ? toPublicUser(byEmail) : null;
-  }
-  const clean = username.trim().toLowerCase().replace(/^@/, "");
-  if (!clean) return null;
-  const bySocial = clean.endsWith(".night") ? null : await resolveSocialHandle(clean);
-  const record = bySocial ?? (await resolveName(clean));
+  const record = await resolveAny(username);
   return record ? toPublicUser(record) : null;
 }
 
@@ -218,7 +210,6 @@ export async function sendLinkTip(
 export async function listInbox(keys: PassportKeys): Promise<OwnedTip[]> {
   const l = await readVault();
   if (!l) return [];
-  const {scanInbox} = await import("@hushh/sdk");
   return scanInbox(l, keys).reverse();
 }
 
@@ -247,18 +238,6 @@ export async function claimLinkTip(encodedSecret: string): Promise<{txId: string
   labelNextTx(`Claiming ${fromTokenUnits(tip.amount, NIGHT_DECIMALS)} NIGHT`);
   const r = await vault.claim(tip, tipKey, w.addressBytes);
   return {txId: r.txId, amount: tip.amount};
-}
-
-export function encodeLinkSecret(secret: Uint8Array): string {
-  return btoa(String.fromCharCode(...secret)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-export function decodeLinkSecret(s: string): Uint8Array {
-  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
-  const out = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  if (out.length !== 32) throw new Error("Invalid claim link.");
-  return out;
 }
 
 // ── History ──────────────────────────────────────────────────────────────────

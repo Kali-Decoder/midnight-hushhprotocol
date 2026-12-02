@@ -1,0 +1,72 @@
+{
+  "name": "@nikku876/hushh-sdk",
+  "version": "0.1.0",
+  "description": "Private NIGHT payments to .night names, X handles and emails on Midnight.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "midnight",
+    "hushh",
+    "night",
+    "payments",
+    "privacy",
+    "zero-knowledge"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./attestation": {
+      "types": "./dist/attestation.d.ts",
+      "import": "./dist/attestation.js"
+    },
+    "./names": {
+      "types": "./dist/names.d.ts",
+      "import": "./dist/names.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-contracts.mjs",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.0.1",
+    "tweetnacl": "^1.0.3"
+  },
+  "peerDependencies": {
+    "@midnight-ntwrk/compact-js": "^3.0.2",
+    "@midnight-ntwrk/compact-runtime": "0.21.0",
+    "@midnightntwrk/midnight-js-contracts": "^5.0.2"
+  },
+  "devDependencies": {
+    "@midnight-ntwrk/compact-js": "3.0.2",
+    "@midnight-ntwrk/compact-runtime": "0.21.0",
+    "@midnightntwrk/midnight-js-contracts": "5.0.2",
+    "tsup": "8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kali-Decoder/midnight-hushhprotocol.git",
+    "directory": "packages/sdk"
+  }
+}

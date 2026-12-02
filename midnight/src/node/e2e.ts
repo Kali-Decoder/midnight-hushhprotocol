@@ -9,12 +9,12 @@
 // Usage: npm run deploy && npm run test:e2e
 import * as Rx from 'rxjs';
 
-import { deriveKeys } from '../sdk/keys.js';
-import { socialId } from '../sdk/names.js';
-import { signAttestation, signEmailAttestation } from '../sdk/attestation.js';
-import { RegistryClient, VaultClient, recordHasEmail } from '../sdk/client.js';
-import { holder, type NoteSecret } from '../sdk/witnesses.js';
-import { randomBytes32 } from '../sdk/hex.js';
+import { deriveKeys } from '../../../packages/sdk/src/keys.js';
+import { socialId } from '../../../packages/sdk/src/names.js';
+import { signAttestation, signEmailAttestation } from '../../../packages/sdk/src/attestation.js';
+import { RegistryClient, VaultClient, recordHasEmail } from '../../../packages/sdk/src/client.js';
+import { holder, type NoteSecret } from '../../../packages/sdk/src/witnesses.js';
+import { randomBytes32 } from '../../../packages/sdk/src/hex.js';
 import { attesterSecret, compiledRegistry, compiledVault, readDeployment } from './contracts.js';
 import { createProviders, createWallet, nightBalance, registryZkPath, syncWallet, userAddressBytes, vaultZkPath } from './wallet.js';
 

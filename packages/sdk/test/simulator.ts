@@ -44,4 +44,9 @@ export class Simulator<L> {
   ledger(): L {
     return this.decode(this.state);
   }
+
+  /** Raw contract state data, as readContractState() returns it. */
+  stateData(): any {
+    return this.state;
+  }
 }

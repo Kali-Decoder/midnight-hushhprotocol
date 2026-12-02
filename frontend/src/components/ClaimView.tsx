@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect, useMemo, useState} from "react";
-import {commitmentHex} from "@hushh/sdk";
+import {commitmentHex} from "@nikku876/hushh-sdk";
 import {useAccount} from "@/lib/midnight/hooks";
 import {ConnectButton} from "@/components/ConnectButton";
 import {ScratchRevealCard} from "@/components/ScratchRevealCard";

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
 import { Simulator } from './simulator.js';
-import * as Registry from '../src/sdk/contracts/registry.js';
-import { deriveKeys } from '../src/sdk/keys.js';
-import { emailHash, nameToBytes, socialId, socialToBytes } from '../src/sdk/names.js';
+import * as Registry from '../src/contracts/registry.js';
+import { deriveKeys } from '../src/keys.js';
+import { emailHash, nameToBytes, socialId, socialToBytes } from '../src/names.js';
 import {
   attestationSig,
   attesterPublicKey,
@@ -12,10 +12,10 @@ import {
   signEmailAttestation,
   verifyAttestation,
   verifyEmailAttestation,
-} from '../src/sdk/attestation.js';
-import { lookupEmail, lookupName, lookupSocial, nameForOwner, recordHasEmail } from '../src/sdk/client.js';
-import { holder, makeRegistryWitnesses, withSecret } from '../src/sdk/witnesses.js';
-import { randomBytes32 } from '../src/sdk/hex.js';
+} from '../src/attestation.js';
+import { lookupEmail, lookupName, lookupSocial, nameForOwner, recordHasEmail } from '../src/client.js';
+import { holder, makeRegistryWitnesses, withSecret } from '../src/witnesses.js';
+import { randomBytes32 } from '../src/hex.js';
 
 const ATTESTER = newAttesterSecret();
 const alice = deriveKeys(randomBytes32());

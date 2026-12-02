@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {commitmentHex, type OwnedTip} from "@hushh/sdk";
+import {commitmentHex, type OwnedTip} from "@nikku876/hushh-sdk";
 import {useAccount} from "@/lib/midnight/hooks";
 import {claimTip, listInbox} from "@/lib/api";
 import {explorerTx, fromTokenUnits, NETWORK_NAME, resolvePoolToken} from "@/lib/config";

@@ -7,7 +7,7 @@
   "scripts": {
     "compile": "node scripts/compile.mjs",
     "compile:fast": "node scripts/compile.mjs --skip-zk",
-    "test": "vitest run",
+    "test": "npm test -w @nikku876/hushh-sdk",
     "localnet:up": "node scripts/localnet.mjs up",
     "localnet:down": "node scripts/localnet.mjs down",
     "deploy": "tsx src/node/deploy.ts",
@@ -18,8 +18,7 @@
     "@types/node": "^22.0.0",
     "@types/ws": "^8.18.1",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-js": "3.0.2",
@@ -42,10 +41,5 @@
     "rxjs": "^7.8.2",
     "tweetnacl": "^1.0.3",
     "ws": "^8.19.0"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "classic-level@3.0.0": true,
-    "msgpackr-extract@3.0.7": true
   }
 }

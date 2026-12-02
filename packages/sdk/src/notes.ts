@@ -104,9 +104,12 @@ export function openTip(
 export function scanInbox(
   ledger: Vault.Ledger,
   keys: { tipPk: bigint; boxSecretKey: Uint8Array },
+  opts: { fromIndex?: bigint } = {},
 ): OwnedTip[] {
+  const from = opts.fromIndex ?? 0n;
   const out: OwnedTip[] = [];
   for (const [index, entry] of ledger.inbox) {
+    if (index < from) continue;
     const opened = openTip(entry.ct, keys.boxSecretKey);
     if (!opened) continue;
     const commitment = Vault.pureCircuits.note_commitment(keys.tipPk, opened.rho);
@@ -115,6 +118,14 @@ export function scanInbox(
     out.push({ index, commitment, rho: opened.rho, amount: tip.amount, claimed: tip.claimed });
   }
   return out.sort((a, b) => (a.index < b.index ? -1 : 1));
+}
+
+/**
+ * Resume cursor for incremental scans: inbox entries are keyed 0..tip_count-1,
+ * so pass this back as `fromIndex` to scan only entries added since.
+ */
+export function inboxCursor(ledger: Vault.Ledger): bigint {
+  return ledger.tip_count;
 }
 
 export function pendingTotal(tips: OwnedTip[]): bigint {
