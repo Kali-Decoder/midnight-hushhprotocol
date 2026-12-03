@@ -1,6 +1,6 @@
 # Hushh kit: component status
 
-Last updated 2026-12-03. Covers the 22 components on the kit reference sheet.
+Last updated 2026-12-03 (ClaimLink and InvoiceLink added). Covers the 22 components on the kit reference sheet.
 
 **Legend:** ✅ done · 🟡 partly done · ❌ not started · — not applicable
 
@@ -15,10 +15,10 @@ Last updated 2026-12-03. Covers the 22 components on the kit reference sheet.
 
 | | Count |
 |---|---|
-| Built | 9 of 22 |
-| Fully tested | 4 of 22 |
-| Integrated with the SDK | 2 of 22, read-only |
-| Not started | 13 of 22 |
+| Built | 11 of 22 |
+| Fully tested | 6 of 22 |
+| Integrated with the SDK | 3 of 22, read-only |
+| Not started | 11 of 22 |
 
 ## Payments
 
@@ -37,7 +37,7 @@ Last updated 2026-12-03. Covers the 22 components on the kit reference sheet.
 | 06 | `GiftCreator` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Uses `payLink` from the SDK. |
 | 07 | `ScratchClaim` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Hosted page (needs the passkey); uses `findLink` / `claimLink`. |
 | 08 | `GroupGift` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Needs `deposit_batch` (vault v2). |
-| 09 | `ClaimLink` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Uses `findLink` / `claimLink`. |
+| 09 | `ClaimLink` | ✅ | ✅ | ✅ | 🟡 read | ✅ | **SDK:** reading a link (`findLink`) is live through the dev bridge. Claiming (`claimLink`) needs the wallet + in-browser proving. |
 
 ## Identity
 
@@ -60,7 +60,7 @@ Last updated 2026-12-03. Covers the 22 components on the kit reference sheet.
 
 | # | Component | Built | Tested | Embed | SDK | Gallery | What's missing |
 |---|---|---|---|---|---|---|---|
-| 17 | `InvoiceLink` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Needs payment references (roadmap Phase 2). |
+| 17 | `InvoiceLink` | ✅ | ✅ | ✅ | ❌ | ✅ | Builds a real `/@name?amount=…&ref=…` link with the roadmap's 16-byte ref. **SDK:** the ref must be sealed into the payment note (note v2, roadmap Phase 2); "paid" webhooks need the merchant watcher (Phase 3). |
 | 18 | `BatchPayout` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Needs `deposit_batch` (vault v2). |
 | 19 | `PaymentStatus` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Needs the merchant watcher (roadmap Phase 3). |
 | 20 | `Lookout` | ❌ | ❌ | ❌ | ❌ | ❌ | Everything. Mostly `RecipientInput` + resolve; could be built next. |
@@ -86,7 +86,8 @@ Primitives used inside the widgets:
 |---|---|---|---|
 | Script-tag embed runtime (`src/embed/`) | ✅ | ✅ | — |
 | SDK glue (`src/sdk.ts`) | ✅ | ✅ | — |
-| Local SDK dev bridge (`dev/hushh-dev-api.ts`) | ✅ | ❌ | Endpoint tests, missing-indexer error, 15 s cache. Checked by hand against preprod only. |
+| Local SDK dev bridge (`dev/hushh-dev-api.ts`) | ✅ | ❌ | Endpoint tests (`/status`, `/resolve`, `/names`, `/link`), missing-indexer error, 15 s cache. Checked by hand against preprod only. |
+| Claim link + invoice helpers (`src/links.ts`) | ✅ | ✅ | — |
 | Coverage reporting | ❌ | — | Add `@vitest/coverage-v8` and set a threshold |
 | Browser SDK (payments in the page) | ❌ | ❌ | Load the Midnight WASM in Vite and add a 1AM wallet connector. Needed for every ❌ in the SDK column. |
 | Publishing | ❌ | — | Package is `private: true`; npm scope decision pending (see docs/BUSINESS_ROADMAP.md) |
@@ -111,5 +112,6 @@ Primitives used inside the widgets:
 **Next widgets (no contract change needed)**
 - [ ] `Lookout`
 - [ ] `ReceiptCard`
-- [ ] `GiftCreator` + `ClaimLink` (SDK `payLink` / `claimLink`)
+- [ ] `GiftCreator` (SDK `payLink`)
+- [ ] `ClaimLink` claim step (SDK `claimLink`, needs wallet)
 - [ ] `Inbox` (hosted)

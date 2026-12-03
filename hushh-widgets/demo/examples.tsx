@@ -3,6 +3,8 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {
   AmountPicker,
+  ClaimLink,
+  InvoiceLink,
   Badge,
   Button,
   CheckoutButton,
@@ -15,12 +17,12 @@ import {
   SendPanel,
   TipButton,
 } from "../src";
-import {mockAction, mockResolve, mockSend} from "./mocks";
-import {LiveLookup} from "./live";
+import {DEMO_LINK, DEMO_LINK_USED, mockAction, mockClaim, mockInspect, mockResolve, mockSend} from "./mocks";
+import {LiveClaimLink, LiveLookup} from "./live";
 
 export interface Example {
   id: string;
-  group: "Live · SDK" | "Payments" | "Identity" | "Utilities";
+  group: "Live · SDK" | "Payments" | "Identity" | "Gifts & links" | "Business" | "Utilities";
   title: string;
   tag: string;
   description: string;
@@ -103,6 +105,24 @@ import {httpResolver} from "@nikku876/hushh-kit";
     );
   });
 </script>`,
+  },
+  {
+    id: "live-claim-link",
+    group: "Live · SDK",
+    title: "Claim link, live",
+    tag: "ClaimLink",
+    description:
+      "Paste a real claim link and the widget reads it from the Hushh vault through the SDK: how much it holds and whether it's been claimed. Read-only.",
+    hint: "Uses findLink via the local dev bridge. The Claim button stays off until wallet + in-browser proving are wired.",
+    render: () => <LiveClaimLink />,
+    react: `import {HushhReader} from "@nikku876/hushh-sdk";
+import {ClaimLink, HushhTheme, createLinkInspector} from "@nikku876/hushh-kit";
+
+const reader = HushhReader.reader({network: "preprod", publicDataProvider});
+
+<HushhTheme>
+  <ClaimLink inspect={createLinkInspector(reader)} />
+</HushhTheme>`,
   },
   {
     id: "tip-button",
@@ -295,6 +315,42 @@ export function SendButton() {
 </script>`,
   },
   {
+    id: "claim-link",
+    group: "Gifts & links",
+    title: "Claim link",
+    tag: "ClaimLink",
+    description:
+      "Open a claim link: see what it holds, then claim it with a zero-knowledge proof. No account needed. The button fills as the proof runs.",
+    hint: "Sample data. The second card shows a link that's already been claimed.",
+    render: () => (
+      <div className="hk-stack" style={{gap: "1rem"}}>
+        <ClaimLink link={DEMO_LINK} inspect={mockInspect} onClaim={mockClaim} />
+        <ClaimLink link={DEMO_LINK_USED} inspect={mockInspect} onClaim={mockClaim} />
+      </div>
+    ),
+    react: `import {ClaimLink, HushhTheme, createLinkInspector} from "@nikku876/hushh-kit";
+
+<HushhTheme>
+  <ClaimLink
+    link={new URLSearchParams(location.search).get("p") ?? undefined}
+    inspect={createLinkInspector(reader)}
+    onClaim={(secret, report) => claimLink(secret, report)} // resolve {txId}
+  />
+</HushhTheme>`,
+    html: `<div data-widget="ClaimLink"
+     data-link="https://hushh.accuracy.wtf/c?p=…"></div>
+
+<script>
+  document.addEventListener("hushh:inspect-link", (e) => {
+    e.detail.respondWith(inspect(e.detail.data.secret)); // {amount, claimed} | null
+  });
+  document.addEventListener("hushh:claim-link", (e) => {
+    const {secret, report} = e.detail.data;
+    e.detail.respondWith(claim(secret, report));
+  });
+</script>`,
+  },
+  {
     id: "passport-card",
     group: "Identity",
     title: "Passport card",
@@ -351,6 +407,36 @@ export function SendButton() {
 </HushhTheme>`,
     html: `<span data-widget="NameBadge" data-name="midnight_skills"></span>
 <span data-widget="NameBadge" data-name="alice" data-size="sm" data-show-avatar="false"></span>`,
+  },
+  {
+    id: "invoice-link",
+    group: "Business",
+    title: "Invoice / payment link",
+    tag: "InvoiceLink",
+    description:
+      "Turn an amount and your order reference into a pay link and QR. The reference is hashed into an opaque 16-byte ref, so the payer never sees your order IDs.",
+    hint: "The link is real (…/@name?amount=…&ref=…). The SDK reads ref once payment references ship (roadmap Phase 2); webhooks follow in Phase 3.",
+    render: () => <InvoiceLink to="nikkudotdev" defaultAmount={250} defaultReference="order_1042" />,
+    react: `import {HushhTheme, InvoiceLink} from "@nikku876/hushh-kit";
+
+<HushhTheme>
+  <InvoiceLink
+    to="nikkudotdev"
+    defaultAmount={250}
+    defaultReference="order_1042"
+    onCreate={(invoice) => saveInvoice(invoice)} // {to, amount, reference, ref, link}
+  />
+</HushhTheme>`,
+    html: `<div data-widget="InvoiceLink"
+     data-to="nikkudotdev"
+     data-amount="250"
+     data-reference="order_1042"></div>
+
+<script>
+  document.addEventListener("hushh:invoice", (e) => {
+    saveInvoice(e.detail.data); // {to, amount, reference, ref, link}
+  });
+</script>`,
   },
   {
     id: "proof-progress",

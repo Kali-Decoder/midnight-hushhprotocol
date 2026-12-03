@@ -39,6 +39,28 @@ export function Button({
   );
 }
 
+export interface ProgressButtonProps extends Omit<ButtonProps, "variant" | "loading"> {
+  /** 0–100. The accent fill grows left to right; the rest stays solid. */
+  progress: number;
+}
+
+/** A primary button that doubles as a progress bar while a proof runs. */
+export function ProgressButton({progress, children, className = "", style, ...rest}: ProgressButtonProps) {
+  const pct = Math.max(0, Math.min(100, Math.round(progress)));
+  return (
+    <Button
+      {...rest}
+      className={`hk-progress-btn ${className}`.trim()}
+      aria-busy="true"
+      style={{...style, ["--hk-p" as string]: `${pct}%`}}
+    >
+      <span role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="hk-progress-label">
+        {children}
+      </span>
+    </Button>
+  );
+}
+
 export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected?: boolean;
   icon?: ReactNode;

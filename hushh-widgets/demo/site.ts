@@ -20,13 +20,11 @@ export const SOON: {title: string; group: Group}[] = [
   {title: "Gift card creator", group: "Gifts & links"},
   {title: "Scratch-to-claim", group: "Gifts & links"},
   {title: "Group gift", group: "Gifts & links"},
-  {title: "Claim link", group: "Gifts & links"},
   {title: "Connect socials", group: "Identity"},
   {title: "Passkey sign-in", group: "Identity"},
   {title: "Inbox", group: "Receiving"},
   {title: "Notification bell", group: "Receiving"},
   {title: "Receipt card", group: "Receiving"},
-  {title: "Invoice link", group: "Business"},
   {title: "Batch payouts", group: "Business"},
   {title: "Payment status", group: "Business"},
   {title: "Lookout", group: "Business"},
@@ -37,6 +35,26 @@ export type PropRow = [name: string, type: string, def: string, description: str
 const theme: PropRow = ["…", "", "", "Wrap in <HushhTheme> for styles. Amounts use its symbol (default NIGHT)."];
 
 export const PROPS: Record<string, PropRow[]> = {
+  "invoice-link": [
+    ["to", "string", "required", "Your .night name: who gets paid."],
+    ["defaultAmount / defaultReference", "number / string", "—", "Prefill the form."],
+    ["baseUrl", "string", "https://hushh.accuracy.wtf", "Origin of the pay link."],
+    ["createLink", "(draft) => string | Promise<string>", "local URL", "Build or store the invoice on your server instead."],
+    ["onCreate", "(invoice) => void", "—", "{to, amount, reference, ref, link}: save it to match payments later."],
+    ["onCopy", "(link) => void", "—", "After copying."],
+    ["note", "string", "“Payer stays private…”", "Line under the link."],
+  ],
+  "claim-link": [
+    ["link", "string", "paste field", "Claim URL (…/c?p=…) or bare secret. Leave out to let people paste one."],
+    ["inspect", "(secret) => Promise<{amount, claimed} | null>", "—", "Reads the link from the chain. createLinkInspector(reader) or httpLinkInspector(url)."],
+    ["onClaim", "(secret, report) => Promise<{txId?}>", "—", "Claims to the connected wallet. report({progress, step}) fills the button."],
+    ["note", "string", "“Also lands in their Inbox…”", "Line under the link."],
+    ["label", "string", "“Claim privately”", "Button text."],
+  ],
+  "live-claim-link": [
+    ["inspect", "httpLinkInspector(\"/api/hushh\")", "—", "Real findLink through the local SDK bridge. Read-only."],
+    ["onClaim", "—", "not wired", "Claiming needs a wallet and in-browser proving (next step)."],
+  ],
   "live-lookup": [
     ["resolve", "(query, kind) => Promise<Recipient | null>", "—", "Use createResolver(reader) with an SDK HushhReader, or httpResolver(url)."],
     ["onResolved", "(recipient | null) => void", "—", "Fires when a lookup finishes, and with null when the input changes."],

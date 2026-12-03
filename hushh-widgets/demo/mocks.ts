@@ -34,3 +34,24 @@ export async function mockSend(amount: number, report: ProgressReporter) {
 export async function mockAction(ms = 1200) {
   await sleep(ms);
 }
+
+/** Demo claim links (fake secrets, nothing on-chain). */
+export const DEMO_LINK = "https://hushh.accuracy.wtf/c?p=eyJraW5kIjoiZ2lmdCIsImFtb3VudCI6NTB9DemoRdy";
+export const DEMO_LINK_USED = "https://hushh.accuracy.wtf/c?p=eyJraW5kIjoiZ2lmdCIsImNsYWltZWQiOnRydWV9Use";
+
+/** The ready link holds 50 NIGHT, the used one is claimed, anything else isn't on-chain. */
+export async function mockInspect(secret: string) {
+  await sleep(600);
+  if (secret === "eyJraW5kIjoiZ2lmdCIsImFtb3VudCI6NTB9DemoRdy") return {amount: 50, claimed: false};
+  if (secret === "eyJraW5kIjoiZ2lmdCIsImNsYWltZWQiOnRydWV9Use") return {amount: 25, claimed: true};
+  return null;
+}
+
+/** Fake claim: fills the button over ~3s. */
+export async function mockClaim(_secret: string, report: ProgressReporter) {
+  for (const [progress, step] of [[10, 0], [24, 0], [38, 1], [52, 1], [64, 1], [78, 1], [90, 2], [100, 2]] as const) {
+    await sleep(330);
+    report({progress, step});
+  }
+  return {txId: "00b7" + Math.random().toString(16).slice(2, 10) + "…"};
+}

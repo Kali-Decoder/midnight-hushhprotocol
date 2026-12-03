@@ -9,6 +9,15 @@
 //   <RecipientInput resolve={createResolver(reader)} />
 
 import type {Recipient, RecipientKind} from "./types";
+import type {ClaimLinkInfo} from "./widgets/ClaimLink";
+
+/** NIGHT has 6 decimals: 1 NIGHT = 1_000_000 base units. */
+export const NIGHT_DECIMALS = 6;
+
+/** Base units (bigint) → whole NIGHT for display. */
+export function fromUnits(units: bigint, decimals = NIGHT_DECIMALS): number {
+  return Number(units) / 10 ** decimals;
+}
 
 /** The fields of the SDK's NameRecord the widgets use. */
 export interface NameRecordLike {
@@ -83,5 +92,27 @@ export function httpResolver(base: string) {
     const res = await fetch(`${base}/resolve?q=${encodeURIComponent(query)}&kind=${kind}`);
     if (!res.ok) throw new Error((await res.text()) || `Lookup failed (${res.status})`);
     return (await res.json()) as ResolvedPassport | null;
+  };
+}
+
+/** The part of the SDK's HushhReader used to inspect claim links. */
+export interface LinkReaderLike {
+  findLink(link: string): Promise<{tip: {amount: bigint; claimed: boolean} | null}>;
+}
+
+/** A ClaimLink `inspect` backed by an SDK reader. Read-only: nothing is claimed. */
+export function createLinkInspector(reader: LinkReaderLike) {
+  return async (secret: string): Promise<ClaimLinkInfo | null> => {
+    const {tip} = await reader.findLink(secret);
+    return tip ? {amount: fromUnits(tip.amount), claimed: tip.claimed} : null;
+  };
+}
+
+/** A ClaimLink `inspect` that asks `GET {base}/link?p=<secret>` (see dev/hushh-dev-api.ts). */
+export function httpLinkInspector(base: string) {
+  return async (secret: string): Promise<ClaimLinkInfo | null> => {
+    const res = await fetch(`${base}/link?p=${encodeURIComponent(secret)}`);
+    if (!res.ok) throw new Error((await res.text()) || `Link check failed (${res.status})`);
+    return (await res.json()) as ClaimLinkInfo | null;
   };
 }

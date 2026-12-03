@@ -505,6 +505,41 @@ export const KIT_CSS = `
   background: var(--hk-on-solid); color: var(--hk-solid); font-size: 11px; font-weight: 800;
 }
 
+/* Claim link field. */
+.hk-link-field {
+  display: flex; align-items: center; gap: 0.6rem; min-width: 0;
+  border: 1px solid var(--hk-line-strong); background: var(--hk-bg);
+  border-radius: var(--hk-radius-field); padding: 0.75rem 0.9rem;
+  transition: border-color 200ms var(--hk-ease), box-shadow 200ms var(--hk-ease);
+}
+.hk-link-field:focus-within { border-color: var(--hk-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hk-accent) 14%, transparent); }
+.hk-link-field > svg { width: 16px; height: 16px; color: var(--hk-muted); flex-shrink: 0; }
+.hk-link-field .hk-mono { font-size: 13px; min-width: 0; flex: 1; }
+.hk-link-field input { border: 0; outline: none; background: transparent; padding: 0; }
+.hk-link-field input::placeholder { color: color-mix(in srgb, var(--hk-muted) 60%, transparent); font-family: var(--hk-font); }
+.hk-link-field[data-state="invalid"] { border-color: color-mix(in srgb, var(--hk-danger) 50%, transparent); }
+.hk-link-field[data-state="ready"] { border-color: color-mix(in srgb, var(--hk-signal) 45%, transparent); }
+.hk-link-status { width: 15px !important; height: 15px !important; }
+
+/* Button that fills with the accent as a proof runs. */
+.hk-progress-btn.hk-btn,
+.hk-progress-btn.hk-btn:disabled {
+  opacity: 1; cursor: progress; color: #fff;
+  background: linear-gradient(90deg, var(--hk-accent) 0 var(--hk-p, 0%), var(--hk-ink) var(--hk-p, 0%) 100%);
+  box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--hk-accent) 60%, transparent);
+}
+.hk-progress-label { display: inline-flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+
+/* Invoice form. */
+.hk-invoice-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.6rem; }
+.hk-invoice-grid .hk-field { padding: 0.6rem 0.8rem; min-height: 50px; }
+.hk-invoice-grid input::-webkit-outer-spin-button, .hk-invoice-grid input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hk-text-btn {
+  align-self: center; border: 0; background: none; cursor: pointer; padding: 0.2rem 0.4rem;
+  font-size: 12.5px; font-weight: 600; color: var(--hk-muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.hk-text-btn:hover { color: var(--hk-text); }
+
 @keyframes hk-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes hk-num { 0% { opacity: 0; transform: translateY(8px) scale(0.94); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
 @keyframes hk-ping { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }

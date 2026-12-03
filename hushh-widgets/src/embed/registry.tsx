@@ -5,6 +5,8 @@ import {SendPanel} from "../widgets/SendModal";
 import {PayMeCard} from "../widgets/PayMeCard";
 import {CheckoutButton} from "../widgets/CheckoutButton";
 import {PassportCard} from "../widgets/PassportCard";
+import {ClaimLink, type ClaimLinkInfo} from "../widgets/ClaimLink";
+import {InvoiceLink, type Invoice} from "../widgets/InvoiceLink";
 import {NameBadge} from "../primitives/Identity";
 import {ProofProgress} from "../primitives/ProofProgress";
 import type {ProgressReporter, Recipient, RecipientKind} from "../types";
@@ -116,6 +118,36 @@ export const widgets: Record<string, WidgetDef> = {
         logo: str(d.logo),
         label: str(d.label),
         onPay: (p: {amount: number; invoiceId?: string}) => emit(el, "pay", p),
+      };
+    },
+  },
+  ClaimLink: {
+    component: ClaimLink,
+    getProps: (el) => {
+      const d = el.dataset;
+      return {
+        link: str(d.link),
+        note: str(d.note),
+        label: str(d.label),
+        // Host answers with respondWith(Promise<ClaimLinkInfo | null>).
+        inspect: async (secret: string) =>
+          ((await emit(el, "inspect-link", {secret})) as ClaimLinkInfo | null | undefined) ?? null,
+        onClaim: (secret: string, report: ProgressReporter) => emit(el, "claim-link", {secret, report}),
+      };
+    },
+  },
+  InvoiceLink: {
+    component: InvoiceLink,
+    getProps: (el) => {
+      const d = el.dataset;
+      return {
+        to: d.to ?? "",
+        defaultAmount: num(d.amount),
+        defaultReference: str(d.reference),
+        baseUrl: str(d.baseUrl),
+        note: str(d.note),
+        onCreate: (invoice: Invoice) => void emit(el, "invoice", invoice),
+        onCopy: (link: string) => void emit(el, "copy", {link}),
       };
     },
   },

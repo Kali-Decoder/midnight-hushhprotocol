@@ -32,7 +32,8 @@ npm run kit:dev
 ```
 
 `HUSHH_NETWORK=local` uses the local Docker stack on `localhost:8088` instead. Endpoints:
-`/api/hushh/status`, `/api/hushh/resolve?q=…&kind=username|email|night`, `/api/hushh/names`.
+`/api/hushh/status`, `/api/hushh/resolve?q=…&kind=username|email|night`, `/api/hushh/names`,
+`/api/hushh/link?p=<claim link>`.
 
 In your own app, `createResolver(reader)` turns a `HushhReader` into a `RecipientInput`
 resolver, and `httpResolver(url)` does the same against a server that runs the SDK.
@@ -46,6 +47,8 @@ resolver, and `httpResolver(url)` does the same against a server that runs the S
 | | `SendPanel`, `SendModal` | Amount → proof progress → sent, inline or as a dialog |
 | | `PayMeCard` | QR (rendered locally) + copy link + share on X |
 | | `CheckoutButton` | "Pay with hushh" merchant card with invoice number |
+| Gifts & links | `ClaimLink` | Open a claim link: amount, already-claimed check, claim with a filling proof button |
+| Business | `InvoiceLink` | Amount + order reference → pay link with a hashed 16-byte ref, QR, copy, share |
 | Identity | `PassportCard` | Passport holder, passkey, linked X and email |
 | | `NameBadge` | Inline `name.night` chip with verified check |
 | Utilities | `ProofProgress` | Seal / Prove / Submit, ring or bar |
@@ -91,6 +94,7 @@ message in the widget.
 - Props come from `data-*` attributes (`data-default-amount` → `defaultAmount`).
 - Theme per element: `data-mode`, `data-radius`, `data-accent`, `data-symbol`.
 - Events: `hushh:tip`, `hushh:send` (`detail.data.report` drives progress), `hushh:pay`,
+  `hushh:inspect-link` / `hushh:claim-link` (ClaimLink), `hushh:invoice` (InvoiceLink),
   `hushh:resolve` (answer with `respondWith(Promise<Recipient | null>)`), `hushh:resolved`,
   `hushh:copy`.
 - `HushhKit.init()` mounts widgets added to the page later.

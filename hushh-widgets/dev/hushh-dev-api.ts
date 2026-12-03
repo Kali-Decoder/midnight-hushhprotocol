@@ -7,6 +7,7 @@
 //   GET /api/hushh/status          network, contract addresses, indexer health
 //   GET /api/hushh/resolve?q&kind  ResolvedPassport | null
 //   GET /api/hushh/names           registered names (for picking test inputs)
+//   GET /api/hushh/link?p=<secret> ClaimLinkInfo | null (read-only, never claims)
 //
 // Config (hushh-widgets/.env.local, never committed):
 //   HUSHH_NETWORK=preprod | local          default preprod
@@ -14,7 +15,9 @@
 //   HUSHH_INDEXER_WS_URL=wss://…/ws
 import type {IncomingMessage, ServerResponse} from "node:http";
 import {loadEnv, type Plugin} from "vite";
-import {queryFor, toPassport, type NameRecordLike} from "../src/sdk";
+import {createLinkInspector, queryFor, toPassport, type NameRecordLike} from "../src/sdk";
+import {parseClaimLink} from "../src/links";
+import type {ClaimLinkInfo} from "../src/widgets/ClaimLink";
 import type {RecipientKind} from "../src/types";
 
 const LOCAL = {
@@ -31,6 +34,7 @@ interface Bridge {
   ledger(): Promise<unknown>;
   resolve(ledger: unknown, input: string): NameRecordLike | null;
   all(ledger: unknown): NameRecordLike[];
+  inspectLink(secret: string): Promise<ClaimLinkInfo | null>;
 }
 
 async function createBridge(env: Record<string, string>): Promise<Bridge> {
@@ -72,6 +76,7 @@ async function createBridge(env: Record<string, string>): Promise<Bridge> {
       return cached.ledger;
     },
     resolve: (ledger, input) => sdk.resolveRecipient(ledger, input),
+    inspectLink: createLinkInspector(reader),
     all: (ledger) => sdk.allNames(ledger),
   };
 }
@@ -127,6 +132,12 @@ export function hushhDevApi(): Plugin {
             const kind = (url.searchParams.get("kind") ?? "username") as RecipientKind;
             const r = b.resolve(await b.ledger(), queryFor(q, kind));
             return send(res, 200, r ? toPassport(r) : null);
+          }
+
+          if (url.pathname === "/link") {
+            const secret = parseClaimLink(url.searchParams.get("p") ?? "");
+            if (!secret) return send(res, 400, {ok: false, error: "Not a Hushh claim link"});
+            return send(res, 200, await b.inspectLink(secret));
           }
 
           if (url.pathname === "/names") {

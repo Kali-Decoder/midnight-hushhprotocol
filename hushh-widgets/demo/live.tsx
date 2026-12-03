@@ -1,7 +1,7 @@
 // Live examples: real reads from Midnight through the local SDK bridge
 // (dev/hushh-dev-api.ts). Read-only: no wallet, no transactions.
 import {useEffect, useMemo, useState} from "react";
-import {Badge, PassportCard, RecipientInput, httpResolver, type RecipientKind, type ResolvedPassport} from "../src";
+import {Badge, ClaimLink, PassportCard, RecipientInput, httpLinkInspector, httpResolver, type RecipientKind, type ResolvedPassport} from "../src";
 
 const API = "/api/hushh";
 
@@ -123,4 +123,10 @@ export function LiveLookup() {
 
 export function LiveBadge() {
   return <Badge tone="success" dot>Live</Badge>;
+}
+
+/** ClaimLink reading a real link from the vault. Claiming isn't wired yet. */
+export function LiveClaimLink() {
+  const inspect = useMemo(() => httpLinkInspector(API), []);
+  return <ClaimLink inspect={inspect} note="Paste a claim link from the Hushh app. Read-only: nothing is claimed." />;
 }
