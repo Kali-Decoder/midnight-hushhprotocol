@@ -24,11 +24,23 @@ function txResult(r: any): TxResult {
   return { txId };
 }
 
-async function readState(providers: any, address: string) {
+/** Minimal read surface of a midnight-js PublicDataProvider. */
+export interface StateReader {
+  queryContractState(address: string): Promise<any>;
+}
+
+/** Raw contract state data at `address`, or null when there is none. */
+export async function readContractState(pdp: StateReader, address: string): Promise<any | null> {
   // Midnight.js 5 returns era-tagged bytes; decode with our own compact-runtime copy.
-  const read = await providers.publicDataProvider.queryContractState(address);
-  if (!read) throw new Error(`no contract state at ${address}`);
+  const read = await pdp.queryContractState(address);
+  if (!read) return null;
   return read.contractState.deserialize({ v9: ContractState }).data;
+}
+
+async function readState(providers: any, address: string) {
+  const data = await readContractState(providers.publicDataProvider, address);
+  if (!data) throw new Error(`no contract state at ${address}`);
+  return data;
 }
 
 async function deployOrFind(providers: any, compiledContract: any, id: string, address?: string, args: unknown[] = []) {

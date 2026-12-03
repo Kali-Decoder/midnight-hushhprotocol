@@ -3,7 +3,7 @@
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {NextResponse} from "next/server";
-import {attesterPublicKey} from "@hushh/sdk/attestation";
+import {attesterPublicKey} from "@nikku876/hushh-sdk/attestation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

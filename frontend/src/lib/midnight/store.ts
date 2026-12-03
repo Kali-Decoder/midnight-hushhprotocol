@@ -8,21 +8,21 @@
 import {
   RegistryClient,
   VaultClient,
+  compiledRegistry as sdkCompiledRegistry,
+  compiledVault as sdkCompiledVault,
   deriveKeys,
   holder,
   lookupName,
-  lookupSocial,
-  lookupEmail,
+  nameForOwner,
+  readContractState,
+  resolveRecipient,
   RegistryContract,
   VaultContract,
   type NameRecord,
   type NoteSecret,
   type PassportKeys,
-} from "@hushh/sdk";
-import {CompiledContract} from "@midnight-ntwrk/compact-js";
-import {ContractState} from "@midnight-ntwrk/compact-runtime";
+} from "@nikku876/hushh-sdk";
 import {indexerPublicDataProvider} from "@midnightntwrk/midnight-js-indexer-public-data-provider";
-import {makeRegistryWitnesses, makeVaultWitnesses} from "@hushh/sdk";
 
 import {
   NETWORK_ID,
@@ -192,7 +192,7 @@ export async function unlock(master: Uint8Array): Promise<{keys: PassportKeys; p
   const keys = deriveKeys(master);
   sessionStorage.setItem(SESSION_SECRET_KEY, Array.from(master, (b) => b.toString(16).padStart(2, "0")).join(""));
   const l = await readRegistry();
-  const profile = l ? (await import("@hushh/sdk")).nameForOwner(l, keys.nameOwner) : null;
+  const profile = l ? nameForOwner(l, keys.nameOwner) : null;
   set({keys, profile});
   return {keys, profile};
 }
@@ -209,7 +209,7 @@ export function setProfile(profile: NameRecord | null) {
 export async function refreshProfile(): Promise<NameRecord | null> {
   if (!state.keys) return null;
   const l = await readRegistry();
-  const profile = l ? (await import("@hushh/sdk")).nameForOwner(l, state.keys.nameOwner) : null;
+  const profile = l ? nameForOwner(l, state.keys.nameOwner) : null;
   set({profile});
   return profile;
 }
@@ -225,22 +225,12 @@ let clients: Promise<Clients> | null = null;
 const vaultSecret = holder<NoteSecret>();
 const nameSecret = holder<Uint8Array>();
 
-// CompiledContract's generics are keyed to a concrete contract type; the SDK
-// works with the loosely typed generated module, so go through `any` here.
-const CC: any = CompiledContract;
-
 function compiledVault() {
-  return CC.make("hushh_vault", VaultContract.Contract as any).pipe(
-    CC.withWitnesses(makeVaultWitnesses(vaultSecret) as any),
-    CC.withCompiledFileAssets(ZK_PATHS.hushh_vault),
-  );
+  return sdkCompiledVault(vaultSecret, ZK_PATHS.hushh_vault);
 }
 
 function compiledRegistry() {
-  return CC.make("night_registry", RegistryContract.Contract as any).pipe(
-    CC.withWitnesses(makeRegistryWitnesses(nameSecret) as any),
-    CC.withCompiledFileAssets(ZK_PATHS.night_registry),
-  );
+  return sdkCompiledRegistry(nameSecret, ZK_PATHS.night_registry);
 }
 
 export function getClients(): Promise<Clients> {
@@ -253,10 +243,10 @@ export function getClients(): Promise<Clients> {
     clients = (async () => {
       const w = await connect();
       const [vault, registry] = await Promise.all([
-        VaultClient.connect(await w.providers("hushh_vault"), compiledVault() as any, VAULT_ADDRESS, vaultSecret),
+        VaultClient.connect(await w.providers("hushh_vault"), compiledVault(), VAULT_ADDRESS, vaultSecret),
         RegistryClient.connect(
           await w.providers("night_registry"),
-          compiledRegistry() as any,
+          compiledRegistry(),
           REGISTRY_ADDRESS,
           nameSecret,
         ),
@@ -281,9 +271,7 @@ async function publicData() {
 async function readState(address: string) {
   const pdp = await publicData();
   if (!pdp || !address) return null;
-  const read = await pdp.queryContractState(address);
-  if (!read) return null;
-  return (read.contractState as any).deserialize({v9: ContractState}).data;
+  return readContractState(pdp, address);
 }
 
 export async function readRegistry(): Promise<RegistryContract.Ledger | null> {
@@ -306,24 +294,10 @@ export async function resolveName(name: string): Promise<NameRecord | null> {
   }
 }
 
-export async function resolveEmailAddress(email: string): Promise<NameRecord | null> {
+/** "@alice" | "alice" | "alice.night" | "ada@example.com" (linked email, then X handle, then name). */
+export async function resolveAny(input: string): Promise<NameRecord | null> {
   const l = await readRegistry();
-  if (!l) return null;
-  try {
-    return lookupEmail(l, email);
-  } catch {
-    return null;
-  }
-}
-
-export async function resolveSocialHandle(handle: string): Promise<NameRecord | null> {
-  const l = await readRegistry();
-  if (!l) return null;
-  try {
-    return lookupSocial(l, `x:${handle.trim().toLowerCase().replace(/^@/, "")}`);
-  } catch {
-    return null;
-  }
+  return l ? resolveRecipient(l, input) : null;
 }
 
 // ── One-time contract deployment (the /deploy page) ──────────────────────────
@@ -350,12 +324,12 @@ export async function deployContracts(
   labelNextTx("Deploying night_registry");
   const registry = await RegistryClient.deploy(
     await w.providers("night_registry"),
-    compiledRegistry() as any,
+    compiledRegistry(),
     nameSecret,
     {x: BigInt(attesterPk.x), y: BigInt(attesterPk.y)},
   );
   onStep("vault");
   labelNextTx("Deploying hushh_vault");
-  const vault = await VaultClient.deploy(await w.providers("hushh_vault"), compiledVault() as any, vaultSecret);
+  const vault = await VaultClient.deploy(await w.providers("hushh_vault"), compiledVault(), vaultSecret);
   return {networkId: w.networkId, registry: registry.address, vault: vault.address, deployer: w.address, attesterPk};
 }

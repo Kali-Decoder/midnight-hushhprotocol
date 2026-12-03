@@ -3,7 +3,7 @@
 // Put ATTESTER_SECRET in the frontend's server env (never commit it, never
 // expose it as NEXT_PUBLIC_*). The registry is deployed with the public key,
 // which the /deploy page reads from /api/social/attester.
-import { attesterPublicKey, newAttesterSecret } from '../src/sdk/attestation.js';
+import { attesterPublicKey, newAttesterSecret } from '../../packages/sdk/src/attestation.js';
 
 const secret = newAttesterSecret();
 const pk = attesterPublicKey(secret);

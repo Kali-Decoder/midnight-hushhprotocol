@@ -1,8 +1,8 @@
 // Deploy the Night registry and the Hushh vault, then write
 // deployments/<network>.json. Usage: npm run deploy
-import { attesterPublicKey } from '../sdk/attestation.js';
-import { RegistryClient, VaultClient } from '../sdk/client.js';
-import { holder, type NoteSecret } from '../sdk/witnesses.js';
+import { attesterPublicKey } from '../../../packages/sdk/src/attestation.js';
+import { RegistryClient, VaultClient } from '../../../packages/sdk/src/client.js';
+import { holder, type NoteSecret } from '../../../packages/sdk/src/witnesses.js';
 import { compiledRegistry, compiledVault, attesterSecret, writeDeployment, DEPLOYMENT_FILE } from './contracts.js';
 import { CONFIG, createProviders, createWallet, registryZkPath, syncWallet, vaultZkPath } from './wallet.js';
 

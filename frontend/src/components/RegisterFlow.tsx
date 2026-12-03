@@ -3,7 +3,7 @@
 import {useEffect, useState} from "react";
 import {motion} from "motion/react";
 import {usePrivy} from "@privy-io/react-auth";
-import {normalizeName} from "@hushh/sdk";
+import {normalizeName} from "@nikku876/hushh-sdk";
 import {useAccount} from "@/lib/midnight/hooks";
 import {claimPassport, linkX, signInPassport} from "@/lib/midnight/passport";
 import {resolveName} from "@/lib/midnight/store";

@@ -1,3 +1,5 @@
 .agents
 .claude
 /video
+node_modules/
+packages/*/dist/

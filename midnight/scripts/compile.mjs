@@ -12,3 +12,6 @@ for (const c of CONTRACTS) {
     stdio: 'inherit',
   });
 }
+
+// Ship the fresh contract modules (and deployment addresses) in @nikku876/hushh-sdk.
+execFileSync('node', ['../packages/sdk/scripts/sync-contracts.mjs'], { stdio: 'inherit' });

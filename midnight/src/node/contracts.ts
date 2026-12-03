@@ -4,12 +4,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CompiledContract } from '@midnight-ntwrk/compact-js';
-
-import * as Vault from '../sdk/contracts/vault.js';
-import * as Registry from '../sdk/contracts/registry.js';
-import { makeRegistryWitnesses, makeVaultWitnesses, type Holder, type NoteSecret } from '../sdk/witnesses.js';
-import { newAttesterSecret } from '../sdk/attestation.js';
+import * as sdk from '../../../packages/sdk/src/compiled.js';
+import type { Holder, NoteSecret } from '../../../packages/sdk/src/witnesses.js';
+import { newAttesterSecret } from '../../../packages/sdk/src/attestation.js';
 import { registryZkPath, vaultZkPath } from './wallet.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,17 +16,11 @@ export const DEPLOYMENT_FILE = path.join(ROOT, 'deployments', `${NETWORK}.json`)
 const ATTESTER_FILE = path.join(ROOT, '.secrets', `attester-${NETWORK}.json`);
 
 export function compiledVault(secret: Holder<NoteSecret>) {
-  return CompiledContract.make('hushh_vault', Vault.Contract as any).pipe(
-    CompiledContract.withWitnesses(makeVaultWitnesses(secret) as any),
-    CompiledContract.withCompiledFileAssets(vaultZkPath),
-  );
+  return sdk.compiledVault(secret, vaultZkPath);
 }
 
 export function compiledRegistry(secret: Holder<Uint8Array>) {
-  return CompiledContract.make('night_registry', Registry.Contract as any).pipe(
-    CompiledContract.withWitnesses(makeRegistryWitnesses(secret) as any),
-    CompiledContract.withCompiledFileAssets(registryZkPath),
-  );
+  return sdk.compiledRegistry(secret, registryZkPath);
 }
 
 export interface Deployment {
