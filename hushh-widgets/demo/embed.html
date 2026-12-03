@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>hushh kit · script-tag embed test</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* A "host" page with its own styles, to check nothing leaks either way. */
+      body { font-family: Georgia, serif; background: #fafafa; margin: 0; padding: 2rem; }
+      button { background: hotpink; }
+      .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; max-width: 1000px; }
+      h1 { font-size: 22px; }
+      pre { background: #222; color: #eee; padding: 1rem; border-radius: 8px; max-width: 1000px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Host page (no React). Widgets mounted from data attributes.</h1>
+    <div class="row">
+      <div id="tip" data-widget="TipButton" data-to="nikkudotdev" data-amounts="5,10,25"></div>
+      <div id="to" data-widget="RecipientInput" data-value="midnight_skills"></div>
+      <div id="send" data-widget="SendPanel" data-to="midnight_skills" data-balance="4084" data-mode="dark"></div>
+      <div data-widget="PayMeCard" data-name="nikkudotdev" data-amount="50" data-note="Coffee for the demo"
+           data-link="https://hushh.accuracy.wtf/@nikkudotdev?amount=50"></div>
+      <div id="pay" data-widget="CheckoutButton" data-item="Nightgate API · Pro plan" data-detail="10,000 credits"
+           data-amount="50" data-invoice-id="1042" data-radius="sharp"></div>
+      <div data-widget="PassportCard" data-name="nikkudotdev" data-passport-id="HP-DCFB-8EF6" data-unlocked
+           data-x="itsnikku876" data-email-verified></div>
+      <div><span data-widget="NameBadge" data-name="midnight_skills"></span></div>
+    </div>
+    <h1>Events received</h1>
+    <pre id="log">(none yet)</pre>
+
+    <script>
+      const log = (msg) => {
+        const el = document.getElementById("log");
+        el.textContent = (el.textContent === "(none yet)" ? "" : el.textContent) + msg + "\n";
+      };
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // The host decides what each action does. Here: fake it with timers.
+      document.addEventListener("hushh:tip", (e) => {
+        log("tip " + JSON.stringify(e.detail.data));
+        e.detail.respondWith(sleep(1000));
+      });
+      document.addEventListener("hushh:resolve", (e) => {
+        const {query} = e.detail.data;
+        e.detail.respondWith(
+          sleep(400).then(() =>
+            ["midnight_skills", "nikkudotdev"].includes(query) ? {name: query, hasPassport: true, verified: ["x"]} : null,
+          ),
+        );
+      });
+      document.addEventListener("hushh:resolved", (e) => log("resolved " + JSON.stringify(e.detail.data.recipient)));
+      document.addEventListener("hushh:send", (e) => {
+        const {amount, report} = e.detail.data;
+        log("send " + amount);
+        e.detail.respondWith(
+          (async () => {
+            for (let p = 10; p <= 100; p += 15) {
+              await sleep(250);
+              report({progress: Math.min(p, 100), step: p < 30 ? 0 : p < 85 ? 1 : 2});
+            }
+            return {txId: "00a1demo…"};
+          })(),
+        );
+      });
+      document.addEventListener("hushh:pay", (e) => {
+        log("pay " + JSON.stringify(e.detail.data));
+        e.detail.respondWith(sleep(1200));
+      });
+      document.addEventListener("hushh:copy", (e) => log("copy " + e.detail.data.link));
+    </script>
+    <!-- Dev: straight from source. After `npm run build`, use dist/hushh-kit.js instead. -->
+    <script type="module" src="./embed-entry.ts"></script>
+  </body>
+</html>
