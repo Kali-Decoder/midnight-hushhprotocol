@@ -1,16 +1,44 @@
-name: sdk
+name: packages
+
+# Checks @nikku876/hushh-sdk and @nikku876/hushh-kit on every PR, and publishes
+# one of them when a release tag is pushed:
+#   sdk-v0.1.1        -> @nikku876/hushh-sdk@0.1.1        (npm tag "latest")
+#   kit-v0.1.0-beta.0 -> @nikku876/hushh-kit@0.1.0-beta.0 (npm tag "beta")
+# See RELEASING.md.
 
 on:
   pull_request:
-    paths: ["packages/sdk/**", "midnight/**", "package.json", "package-lock.json"]
+    paths:
+      - "packages/sdk/**"
+      - "hushh-widgets/**"
+      - "!hushh-widgets/video/**"
+      - "midnight/**"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/smoke-package.mjs"
+      - ".github/workflows/packages.yml"
   push:
     branches: [main]
-    paths: ["packages/sdk/**"]
-    tags: ["sdk-v*"]
+    paths: ["packages/sdk/**", "hushh-widgets/**", "!hushh-widgets/video/**"]
+    tags: ["sdk-v*", "kit-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   check:
+    name: check ${{ matrix.pkg.id }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg:
+          - { id: sdk, name: "@nikku876/hushh-sdk", dir: packages/sdk }
+          - { id: kit, name: "@nikku876/hushh-kit", dir: hushh-widgets }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,18 +46,30 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck -w @nikku876/hushh-sdk
-      - run: npm test -w @nikku876/hushh-sdk
-      - run: npm run build -w @nikku876/hushh-sdk
+      # The kit's dev bridge imports the SDK's built types.
+      - if: matrix.pkg.id == 'kit'
+        run: npm run build -w @nikku876/hushh-sdk
+      - run: npm run typecheck -w ${{ matrix.pkg.name }}
+      - run: npm test -w ${{ matrix.pkg.name }}
+      - run: npm run build -w ${{ matrix.pkg.name }}
+      - name: publint (package.json, exports, files)
+        run: npx publint ${{ matrix.pkg.dir }} --strict
+      - name: are the types wrong
+        working-directory: ${{ matrix.pkg.dir }}
+        run: npx attw --pack . --profile esm-only
+      - name: install from tarball and use it
+        run: node scripts/smoke-package.mjs ${{ matrix.pkg.id }}
 
   publish:
-    # Push a tag like sdk-v0.1.0 (matching packages/sdk/package.json) to publish.
-    if: startsWith(github.ref, 'refs/tags/sdk-v')
+    if: startsWith(github.ref, 'refs/tags/')
     needs: check
     runs-on: ubuntu-latest
+    # Optional: add required reviewers to the "npm" environment in repo settings
+    # to approve each release by hand.
+    environment: npm
     permissions:
-      contents: read
-      id-token: write # npm provenance
+      contents: write # GitHub release
+      id-token: write # npm trusted publishing + provenance
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,10 +77,54 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      # Trusted publishing (OIDC, no token) needs npm 11.5.1 or newer.
+      - run: npm install -g npm@^11.5.1
       - run: npm ci
-      - name: Tag matches package version
-        run: test "sdk-v$(node -p "require('./packages/sdk/package.json').version")" = "${GITHUB_REF_NAME}"
-      - run: npm run build -w @nikku876/hushh-sdk
-      - run: npm publish -w @nikku876/hushh-sdk --provenance --access public
+
+      - name: Which package
+        id: pkg
+        run: |
+          case "$GITHUB_REF_NAME" in
+            sdk-v*) echo "name=@nikku876/hushh-sdk" >> "$GITHUB_OUTPUT"; echo "dir=packages/sdk" >> "$GITHUB_OUTPUT"; prefix=sdk-v ;;
+            kit-v*) echo "name=@nikku876/hushh-kit" >> "$GITHUB_OUTPUT"; echo "dir=hushh-widgets" >> "$GITHUB_OUTPUT"; prefix=kit-v ;;
+            *) echo "Unknown tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          dir=$(grep '^dir=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)
+          version=$(node -p "require('./$dir/package.json').version")
+          if [ "${prefix}${version}" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match $dir/package.json version $version"; exit 1
+          fi
+          # 0.1.0-beta.0 -> "beta", 1.0.0-rc.1 -> "rc", 0.1.1 -> "latest"
+          case "$version" in
+            *-*) tag=$(echo "${version#*-}" | cut -d. -f1) ;;
+            *) tag=latest ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $dir@$version with npm tag $tag"
+
+      - if: steps.pkg.outputs.name == '@nikku876/hushh-kit'
+        run: npm run build -w @nikku876/hushh-sdk
+      - run: npm run build -w ${{ steps.pkg.outputs.name }}
+
+      - name: Publish to npm
+        run: npm publish -w ${{ steps.pkg.outputs.name }} --tag ${{ steps.pkg.outputs.tag }} --access public --provenance
         env:
+          # Empty when the package uses trusted publishing (recommended).
+          # Only needed for a package's very first publish; see RELEASING.md.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="${{ steps.pkg.outputs.version }}" '
+            $0 ~ "^## " v " " {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' "${{ steps.pkg.outputs.dir }}/CHANGELOG.md")
+          flags=""
+          [ "${{ steps.pkg.outputs.tag }}" != "latest" ] && flags="--prerelease"
+          gh release create "$GITHUB_REF_NAME" $flags \
+            --title "${{ steps.pkg.outputs.name }} ${{ steps.pkg.outputs.version }}" \
+            --notes "${notes:-See ${{ steps.pkg.outputs.dir }}/CHANGELOG.md}"

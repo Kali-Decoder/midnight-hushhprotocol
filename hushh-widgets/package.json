@@ -1,38 +1,71 @@
 {
   "name": "@nikku876/hushh-kit",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.0-beta.0",
   "description": "Drop-in private payment widgets for Midnight apps: React components and a script-tag embed.",
   "license": "MIT",
+  "author": "Hushh Protocol",
+  "homepage": "https://github.com/Kali-Decoder/midnight-hushhprotocol/tree/main/hushh-widgets#readme",
+  "bugs": {
+    "url": "https://github.com/Kali-Decoder/midnight-hushhprotocol/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kali-Decoder/midnight-hushhprotocol.git",
+    "directory": "hushh-widgets"
+  },
+  "keywords": [
+    "midnight",
+    "hushh",
+    "night",
+    "payments",
+    "privacy",
+    "react",
+    "widgets",
+    "embed"
+  ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/hushh-kit.js"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./embed": "./dist/hushh-kit.js",
+    "./embed": {
+      "types": "./types/embed.d.ts",
+      "default": "./dist/hushh-kit.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/hushh-kit.js",
+  "jsdelivr": "./dist/hushh-kit.js",
   "files": [
     "dist",
-    "README.md"
+    "types",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
-  },
-  "dependencies": {
-    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",
@@ -47,5 +80,9 @@
     "typescript": "^5.9.3",
     "vite": "^7.0.0",
     "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
