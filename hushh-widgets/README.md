@@ -1,23 +1,28 @@
-# hushh kit
+# @nikku876/hushh-kit
 
 Drop-in private payment widgets for Midnight apps, styled with the Hushh theme. Use them as
 React components or as a script tag with no build step.
 
+> **Status: beta (`0.1.0-beta`).** Props and event names can still change before 0.1.0.
+> Report problems at https://github.com/Kali-Decoder/midnight-hushhprotocol/issues.
+
 The widgets are **UI only**. They don't talk to a wallet, the SDK or the network. Every action
 (tip, send, pay, look up a name) is a callback, or a DOM event in the script-tag build, so the
-host app decides what happens. Wiring in `@nikku876/hushh-sdk` comes later.
+host app decides what happens. `@nikku876/hushh-sdk` does the payments; see "Wiring the SDK" below.
 
-## Run it
-
-This folder is an npm workspace of the Hushh repo. From the repo root:
+## Install
 
 ```bash
-npm install
-npm run kit:dev        # gallery at http://localhost:5174, embed test at /embed.html
-npm run kit:test       # vitest + Testing Library
-npm run kit:typecheck
-npm run kit:build      # dist/index.js (+ .d.ts) and dist/hushh-kit.js (script tag)
+npm install @nikku876/hushh-kit@beta
 ```
+
+React 18 or 19 is a peer dependency. Or skip the build step with the script tag:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@nikku876/hushh-kit@0.1.0-beta.0/dist/hushh-kit.js"></script>
+```
+
+Pin the exact version in the URL in production. The script bundles its own React.
 
 ## Live SDK testing (local only)
 
@@ -78,10 +83,32 @@ import {HushhTheme, TipButton, SendModal} from "@nikku876/hushh-kit";
 Return a promise from any `on*` callback to show the busy state. Reject it to show the error
 message in the widget.
 
+### Wiring the SDK
+
+Read-only data (names, passports, claim links) comes from `HushhReader` in
+`@nikku876/hushh-sdk`. The kit has adapters with no SDK dependency of its own:
+
+```tsx
+import {Hushh} from "@nikku876/hushh-sdk";
+import {RecipientInput, ClaimLink, createResolver, createLinkInspector} from "@nikku876/hushh-kit";
+
+const reader = Hushh.reader({network: "preprod", publicDataProvider});
+
+<RecipientInput resolve={createResolver(reader)} />
+// With a connected wallet (`const hushh = await Hushh.connect({...})`):
+<ClaimLink
+  inspect={createLinkInspector(reader)}
+  onClaim={(secret) => hushh.claimLink(secret, walletAddressBytes)}
+/>
+```
+
+Payments (`pay`, `payLink`, `claimLink`) need a wallet session from `Hushh.connect`; pass them
+in as the `on*` callbacks.
+
 ## Script tag
 
 ```html
-<script src="hushh-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@nikku876/hushh-kit@0.1.0-beta.0/dist/hushh-kit.js"></script>
 <div data-widget="TipButton" data-to="nikkudotdev" data-amounts="5,10,25" data-mode="dark"></div>
 <script>
   document.addEventListener("hushh:tip", (e) => {
@@ -113,6 +140,18 @@ src/
   embed/       script-tag entry + registry (data-* → props, actions → events)
 demo/          gallery (index.html) and host-page embed test (embed.html), mock data only
 test/          widget and embed tests
+```
+
+## Develop
+
+This folder is an npm workspace of the Hushh repo. From the repo root:
+
+```bash
+npm install
+npm run kit:dev        # gallery at http://localhost:5174, embed test at /embed.html
+npm run kit:test       # vitest + Testing Library
+npm run kit:typecheck
+npm run kit:build      # dist/index.js (+ .d.ts) and dist/hushh-kit.js (script tag)
 ```
 
 ## Credits

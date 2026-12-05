@@ -90,7 +90,7 @@ Primitives used inside the widgets:
 | Claim link + invoice helpers (`src/links.ts`) | ✅ | ✅ | — |
 | Coverage reporting | ❌ | — | Add `@vitest/coverage-v8` and set a threshold |
 | Browser SDK (payments in the page) | ❌ | ❌ | Load the Midnight WASM in Vite and add a 1AM wallet connector. Needed for every ❌ in the SDK column. |
-| Publishing | ❌ | — | Package is `private: true`; npm scope decision pending (see docs/BUSINESS_ROADMAP.md) |
+| Publishing | ✅ | ✅ | MIT. `0.1.0-beta.0` ready; released by `.github/workflows/packages.yml` on `kit-v*` tags (see RELEASING.md). CI checks publint, attw and a tarball install + SSR smoke test. First publish pending. |
 
 ## Next up
 
