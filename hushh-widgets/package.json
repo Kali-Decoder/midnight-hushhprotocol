@@ -55,6 +55,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsup",
+    "build:site": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

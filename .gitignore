@@ -3,3 +3,6 @@
 /video
 node_modules/
 packages/*/dist/
+
+# hushh-widgets gallery build (Vercel)
+site-dist/
